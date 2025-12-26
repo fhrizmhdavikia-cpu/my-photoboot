@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Photo Book - Photobooth</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #halaman-kamera { display: none; }
+
+        video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 10px;
+            background: #222;
+            transform: scaleX(-1);
+        }
+
+        canvas { display: none; }
+
+        .preview-area { margin-top: 20px; }
+
+        #photo {
+            width: 100%;
+            max-width: 400px;
+            border: 5px solid #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            border-radius: 5px;
+            display: none;
+            margin: 10px auto;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        button:hover { background-color: #0056b3; }
+        .btn-back { background-color: #6c757d; }
+        .btn-share { background-color: #28a745; display: none; }
+        .btn-download { background-color: #ffc107; color: black; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="halaman-home">
+            <header class="hero-section">
+                <h1>📸 Photobooth App</h1>
+                <p>Selamat datang di My Photo Book!</p>
+                <button id="btn-start">Foto Sekarang</button>
+            </header>
+        </div>
+
+        <div id="halaman-kamera">
+            <h2>Ambil Foto Anda</h2>
+            <video id="video" autoplay playsinline></video>
+            <br>
+            <button id="snap">Ambil Gambar 📸</button>
+            <button id="btn-kembali" class="btn-back">Kembali</button>
+
+            <div class="preview-area">
+                <img id="photo" src="" alt="Hasil foto">
+                <canvas id="canvas"></canvas>
+                <br>
+                <button id="btn-share" class="btn-share">Bagikan Foto 🔗</button>
+                <a id="download-link" download="my-photo.png">
+                    <button id="btn-download" class="btn-download">Simpan Foto 💾</button>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            let stream = null;
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const photo = document.getElementById('photo');
+
+            
+            $("#btn-start").click(function() {
+                $("#halaman-home").fadeOut(300, function() {
+                    $("#halaman-kamera").fadeIn(300);
+                    startCamera();
+                });
+            });
+
+            $("#btn-kembali").click(function() {
+                stopCamera();
+                $("#halaman-kamera").fadeOut(300, function() {
+                    $("#halaman-home").fadeIn(300);
+                    $("#photo, #btn-share, #btn-download").hide(); 
+                });
+            });
+
+            
+            async function startCamera() {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    video.srcObject = stream;
+                } catch (err) {
+                    alert("Akses kamera ditolak atau tidak ditemukan.");
+                }
+            }
+
+            function stopCamera() {
+                if (stream) stream.getTracks().forEach(track => track.stop());
+            }
+
+            
+            $("#snap").click(function() {
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+              
+                context.translate(canvas.width, 0);
+                context.scale(-1, 1);
+                
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const data = canvas.toDataURL('image/png');
+                photo.setAttribute('src', data);
+                
+                
+                $("#photo, #btn-share, #btn-download").show();
+                document.getElementById('download-link').href = data;
+            });
+
+            
+            $("#btn-share").click(async function() {
+                const blob = await (await fetch(photo.src)).blob();
+                const file = new File([blob], 'photo.png', { type: blob.type });
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'My Photobooth',
+                            text: 'Lihat foto keren saya!',
+                            files: [file]
+                        });
+                    } catch (err) {
+                        console.log("Batal membagikan");
+                    }
+                } else {
+                    alert("Browser Anda tidak mendukung fitur bagikan langsung. Silakan simpan foto terlebih dahulu.");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
