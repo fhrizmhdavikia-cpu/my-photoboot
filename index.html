@@ -10,7 +10,7 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             text-align: center;
-            background-color: #f4f4f9;
+            background-color: #4fd6e6;
             margin: 0;
             padding: 20px;
         }
@@ -36,6 +36,46 @@
 
         canvas { display: none; }
 
+
+
+.f-beauty { 
+    filter: brightness(1.1) saturate(1.1) contrast(1.05) blur(0.4px); 
+}
+
+
+.f-glow { 
+    filter: brightness(1.5) contrast(1.3) saturate(1.4) sepia(0.4); 
+}
+
+
+.f-fresh { 
+    filter: brightness(1.09) hue-rotate(-12deg) saturate(1.7); 
+}
+
+
+.f-soft { 
+    filter: contrast(0.8) brightness(1.1) saturate(1.1) blur(0.5px); 
+}
+
+
+.f-alien { 
+    filter: hue-rotate(120deg) saturate(300%) brightness(1.2); 
+}
+
+
+.f-ghost { 
+    filter: invert(1) grayscale(1) contrast(2); 
+}
+
+
+.f-rainbow { 
+    animation: rainbow-anim 3s infinite linear; 
+}
+
+@keyframes rainbow-anim {
+    from { filter: hue-rotate(0deg) saturate(200%); }
+    to { filter: hue-rotate(360deg) saturate(200%); }
+}
         .preview-area { margin-top: 20px; }
 
         #photo {
@@ -49,7 +89,7 @@
         }
 
         button {
-            background-color: #007bff;
+            background-color: #0bd871;
             color: white;
             border: none;
             padding: 12px 25px;
@@ -71,7 +111,7 @@
     <div class="container">
         <div id="halaman-home">
             <header class="hero-section">
-                <h1>📸 Photobooth App</h1>
+                <h1>Photobooth</h1>
                 <p>Selamat datang di My Photo Book!</p>
                 <button id="btn-start">Foto Sekarang</button>
             </header>
@@ -81,16 +121,26 @@
             <h2>Ambil Foto Anda</h2>
             <video id="video" autoplay playsinline></video>
             <br>
-            <button id="snap">Ambil Gambar 📸</button>
+            <button id="snap">Ambil Gambar </button>
             <button id="btn-kembali" class="btn-back">Kembali</button>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="f-none">Normal</button>
+                <button class="filter-btn" data-filter="f-beauty">Beauty </button>
+                <button class="filter-btn" data-filter="f-glow">Glow </button>
+                <button class="filter-btn" data-filter="f-fresh">Fresh </button>
+                <button class="filter-btn" data-filter="f-soft">Soft </button>
+                <button class="filter-btn" data-filter="f-alien">Alien </button>
+                <button class="filter-btn" data-filter="f-ghost">ghost</button>
+                <button class="filter-btn" data-filter="f-rainbow">Rainbow </button>
 
             <div class="preview-area">
                 <img id="photo" src="" alt="Hasil foto">
                 <canvas id="canvas"></canvas>
                 <br>
-                <button id="btn-share" class="btn-share">Bagikan Foto 🔗</button>
+                <button id="btn-share" class="btn-share">Bagikan Foto </button>
                 <a id="download-link" download="my-photo.png">
-                    <button id="btn-download" class="btn-download">Simpan Foto 💾</button>
+                    <button id="btn-download" class="btn-download">Simpan Foto </button>
                 </a>
             </div>
         </div>
@@ -133,7 +183,17 @@
                 if (stream) stream.getTracks().forEach(track => track.stop());
             }
 
-            
+            $(".filter-btn").click(function() {
+    
+    $(".filter-btn").removeClass("active");
+    $(this).addClass("active");
+    
+    
+    const filterClass = $(this).data("filter");
+    
+    
+    $("#video").removeClass().addClass(filterClass);
+});
             $("#snap").click(function() {
                 const context = canvas.getContext('2d');
                 canvas.width = video.videoWidth;
